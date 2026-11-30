@@ -10,6 +10,7 @@ from pathlib import Path
 
 VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
 MAX_FRAME = 2 * 1024 * 1024
+TOKEN_NEUTRAL = {"_list_tools", "ci_list_skills", "ci_read_skill"}
 class QuPathConnection:
     def __init__(self, descriptor):
         self.descriptor = descriptor
@@ -39,7 +40,7 @@ def request_qupath(session, tool_name, arguments):
             raise ValueError("Invalid session descriptor.")
     except (OSError, ValueError, KeyError, TypeError):
         return {"error": "Open CI Analysis or CI Workflow with a local project and check the CI MCP Server status."}
-    if session.token is not None and token != session.token and tool_name not in {"get_context", "_list_tools", "workflow_context"}:
+    if session.token is not None and token != session.token and tool_name not in TOKEN_NEUTRAL | {"get_context", "workflow_context"}:
         return {"error": "The QuPath session changed. Call get_context and check the active project before continuing."}
     message = json.dumps({"token": token, "tool": tool_name, "arguments": arguments},
                          ensure_ascii=False, separators=(",", ":")).encode("utf-8")
@@ -50,7 +51,7 @@ def request_qupath(session, tool_name, arguments):
             connection.settimeout(25)
             connection.sendall(struct.pack(">I", len(message)) + message)
             reply = receive(connection, MAX_FRAME)
-            if "result" in reply and tool_name != "_list_tools":
+            if "result" in reply and tool_name not in TOKEN_NEUTRAL:
                 session.token = token
             return reply
     except (OSError, ValueError):
@@ -62,12 +63,24 @@ def dispatch(method, params, session):
         requested = params.get("protocolVersion")
         return {
             "protocolVersion": requested if requested in VERSIONS else VERSIONS[0],
-            "capabilities": {"tools": {}},
+            "capabilities": {"tools": {}, "resources": {}},
             "serverInfo": {"name": "qupath-ci", "version": "0.1.0"},
             "instructions": "Open CI Analysis or CI Workflow in a local QuPath project to enable its tools.",
         }
     if method == "ping":
         return {}
+    if method == "resources/list":
+        items = request_qupath(session, "ci_list_skills", {}).get("result", [])
+        return {"resources": [{**item, "mimeType": "text/markdown"} for item in items]}
+    if method == "resources/read":
+        uri = params.get("uri", "")
+        if not isinstance(uri, str) or not uri.startswith("qupath-ci-skill://") or not uri.endswith("/SKILL.md"):
+            raise ValueError("Choose a URI from resources/list.")
+        name = uri.removeprefix("qupath-ci-skill://").removesuffix("/SKILL.md")
+        reply = request_qupath(session, "ci_read_skill", {"name": name})
+        if "error" in reply:
+            raise ValueError(reply["error"])
+        return {"contents": [{"uri": uri, "mimeType": "text/markdown", "text": reply["result"]["content"]}]}
     if method == "tools/list":
         return {"tools": request_qupath(session, "_list_tools", {}).get("result", [])}
     if method == "tools/call":

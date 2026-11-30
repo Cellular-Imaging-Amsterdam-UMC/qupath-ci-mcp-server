@@ -77,10 +77,11 @@ public final class CIMcpServer implements QuPathExtension {
         Provider provider = null;
         synchronized (CIMcpServer.class) {
             if ("_list_tools".equals(tool)) {
-                var tools = new JsonArray();
+                var tools = Skills.tools();
                 PROVIDERS.values().forEach(value -> tools.addAll(value.tools()));
                 return tools;
             }
+            if (Skills.handles(tool)) return Skills.call(tool, args);
             if ("propose_script".equals(tool)) tool = "write_script";
             for (var candidate : PROVIDERS.values()) {
                 for (var spec : candidate.tools()) {
@@ -133,7 +134,7 @@ public final class CIMcpServer implements QuPathExtension {
             window.getDialogPane().getScene().getWindow().requestFocus();
             return;
         }
-        var dialog = new Dialog<Void>();
+        var dialog = CiUi.<Void>dialog();
         window = dialog;
         dialog.initModality(javafx.stage.Modality.NONE);
         dialog.initOwner(qupath.getStage());
@@ -146,7 +147,7 @@ public final class CIMcpServer implements QuPathExtension {
         var command = new TextField();
         command.setEditable(false);
         command.setPrefWidth(570);
-        var copy = new Button("Copy Codex command");
+        var copy = CiUi.button("Copy Codex command");
         var toggle = new Button();
         toggle.setId("analysis-mcp-toggle");
         Runnable update = () -> {
@@ -159,6 +160,8 @@ public final class CIMcpServer implements QuPathExtension {
                     " --session " + quote(session.toString()));
             copy.setDisable(adapter == null);
             toggle.setText(adapter == null ? "Start" : "Pause");
+            toggle.setGraphic(null);
+            CiUi.decorate(toggle);
         };
         toggle.setOnAction(e -> {
             if (adapter() == null) {
