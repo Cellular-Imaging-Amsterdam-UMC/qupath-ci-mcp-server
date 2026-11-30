@@ -52,7 +52,7 @@ public final class CIMcpServer implements QuPathExtension {
         var icon = new Label("↔");
         icon.setStyle("-fx-background-color: #176d64; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 1 4; -fx-background-radius: 3;");
         menu.setGraphic(icon);
-        var action = new MenuItem("Local MCP…");
+        var action = CiUi.item("Local MCP…");
         action.setOnAction(event -> show(qupath));
         menu.getItems().add(action);
         qupath.projectProperty().addListener((obs, previous, current) -> {
