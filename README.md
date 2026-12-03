@@ -1,5 +1,7 @@
 # CI MCP Server for QuPath 0.7
 
+[QuPath CI catalog and documentation](https://cellular-imaging-amsterdam-umc.github.io/qupath-ci-catalog/)
+
 CI MCP Server is the shared local server for CI Analysis and CI Workflow.
 Open either extension in a local QuPath project to start it and register that
 extension's tools. The shared **Local MCP…** dialog is also available under
@@ -11,6 +13,9 @@ authenticated descriptor in the current user's QuPath data folder. The
 descriptor rotates when switching projects. The prior CI Analysis adapter
 path is retained for existing client registrations. Existing Analysis tool
 names are available when CI Analysis is open.
+
+The local skill list includes CI HCS and CI Confluence when their extensions
+are installed.
 
 Install the JAR in the QuPath extensions folder alongside the current
 CI Analysis or CI Workflow JAR. To build, use JDK 25 and run

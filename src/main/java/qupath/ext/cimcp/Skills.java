@@ -7,7 +7,8 @@ import java.util.List;
 
 final class Skills {
     private static final List<String> IDS = List.of("workflow", "analysis", "denoise", "deconvolve", "dl-segmentation",
-            "spectral-unmixing", "pixel-classifier", "object-classifier", "tools", "groovy", "mcp-server").stream().map(id -> "qupath-ci-" + id).toList();
+            "spectral-unmixing", "pixel-classifier", "object-classifier", "hcs-ome-zarr", "confluence",
+            "tools", "groovy", "mcp-server").stream().map(id -> "qupath-ci-" + id).toList();
 
     static boolean handles(String tool) { return "ci_list_skills".equals(tool) || "ci_read_skill".equals(tool); }
 
