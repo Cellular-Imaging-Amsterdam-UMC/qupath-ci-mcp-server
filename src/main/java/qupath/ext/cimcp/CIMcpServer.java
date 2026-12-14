@@ -60,6 +60,7 @@ public final class CIMcpServer implements QuPathExtension {
             if (requested) start(qupath);
         });
         qupath.getStage().addEventHandler(javafx.stage.WindowEvent.WINDOW_HIDDEN, event -> stop());
+        CiGuide.install(qupath, menu);
     }
 
     public static synchronized AutoCloseable register(String id, JsonArray tools,
@@ -185,7 +186,7 @@ public final class CIMcpServer implements QuPathExtension {
         log.setEditable(false);
         log.setPrefRowCount(6);
         log.textProperty().bind(activity);
-        dialog.getDialogPane().setContent(new VBox(10, heading, label, command, buttons, log));
+        dialog.getDialogPane().setContent(new VBox(10, new javafx.scene.layout.HBox(10, heading, CiGuide.help()), label, command, buttons, log));
         dialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
         var listener = (javafx.beans.InvalidationListener) ignored -> update.run();
         status.addListener(listener);
