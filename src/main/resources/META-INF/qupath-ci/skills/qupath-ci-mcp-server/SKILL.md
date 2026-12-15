@@ -14,3 +14,5 @@ Call `workflow_run` only for one selected image. Use `workflow_context` to check
 ## Reference
 
 https://cellular-imaging-amsterdam-umc.github.io/qupath-ci-catalog/extensions.html#mcp-server
+
+Read qupath-ci-trackastra before preparing TRACKASTRA workflow settings. It links existing detections on calibrated 2D time series.

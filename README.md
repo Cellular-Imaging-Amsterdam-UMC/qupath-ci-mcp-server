@@ -21,3 +21,7 @@ Install the JAR in the QuPath extensions folder alongside the current
 CI Analysis or CI Workflow JAR. To build, use JDK 25 and run
 `./gradlew jar`. With a local QuPath installation,
 `-PqupathAppDir=C:/path/to/QuPath/app` compiles against its bundled libraries.
+
+### Tracking
+
+ci_list_skills and ci_read_skill include qupath-ci-trackastra when the extension is installed. Use its TRACKASTRA step through the CI Workflow tools.
