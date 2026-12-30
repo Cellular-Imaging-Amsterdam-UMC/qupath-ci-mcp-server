@@ -6,7 +6,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 final class Skills {
-    private static final List<String> IDS = List.of("workflow", "analysis", "denoise", "deconvolve", "dl-segmentation",
+    private static final List<String> IDS = List.of("workflow", "analysis", "drift-correction", "denoise", "deconvolve", "dl-segmentation",
             "spectral-unmixing", "pixel-classifier", "object-classifier", "hcs-ome-zarr", "confluence", "trackastra",
             "tools", "omero", "groovy", "mcp-server").stream().map(id -> "qupath-ci-" + id).toList();
 

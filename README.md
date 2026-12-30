@@ -14,8 +14,14 @@ descriptor rotates when switching projects. The prior CI Analysis adapter
 path is retained for existing client registrations. Existing Analysis tool
 names are available when CI Analysis is open.
 
-The local skill list includes CI HCS and CI Confluence when their extensions
-are installed.
+The local skill list includes CI HCS, CI Confluence and CI Drift Correction when
+their extensions are installed. Starting with 0.1.5, use `ci_read_skill` with
+`qupath-ci-drift-correction` to review the reference channel and axis settings.
+The same skill is available as an MCP resource.
+
+Run `./gradlew checkSkills -PqupathAppDir=... -PciExtensions=...` with the
+QuPath app library directory and a directory of built CI extension JARs.
+The check compares all bundled skill names and contents with the server list.
 
 Install the JAR in the QuPath extensions folder alongside the current
 CI Analysis or CI Workflow JAR. To build, use JDK 25 and run

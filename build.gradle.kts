@@ -1,6 +1,6 @@
 plugins { java }
 group = "nl.amsterdamumc"
-version = "0.1.4"
+version = "0.1.5"
 java { toolchain.languageVersion.set(JavaLanguageVersion.of(25)) }
 repositories { mavenCentral(); maven("https://maven.scijava.org/content/repositories/releases") }
 dependencies {
@@ -17,3 +17,20 @@ dependencies {
 }
 tasks.withType<JavaCompile>().configureEach { options.encoding = "UTF-8" }
 tasks.jar { manifest.attributes("Implementation-Version" to project.version); from("LICENSE") { into("META-INF") } }
+
+val skillCheck = sourceSets.create("skillCheck") {
+    compileClasspath += sourceSets.main.get().output + sourceSets.main.get().compileClasspath
+}
+tasks.register<JavaExec>("checkSkills") {
+    group = "verification"
+    description = "Compare the MCP skill registry and resources with the installed CI JARs"
+    mainClass.set("qupath.ext.cimcp.SkillRegistryTest")
+    classpath = skillCheck.output + skillCheck.compileClasspath
+    val extensions = providers.gradleProperty("ciExtensions")
+    doFirst {
+        val dir = file(extensions.get())
+        require(dir.isDirectory) { "Set -PciExtensions to the CI extension directory" }
+        classpath += fileTree(dir) { include("qupath-ci-*.jar") }
+        args(dir.absolutePath)
+    }
+}
